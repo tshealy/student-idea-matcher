@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Idea Matcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .card { box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    textarea { resize: vertical; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <header class="mb-8">
+      <div class="bg-white rounded-3xl p-6 md:p-8 card border border-slate-200">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+          <div class="max-w-3xl">
+            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 mb-2">Class Project Tool</p>
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-3">Student Idea Matcher</h1>
+            <p class="text-slate-600 text-base md:text-lg leading-relaxed">
+              Students enter their name and project idea. When submissions are complete, the site groups students with similar ideas using the text they entered.
+              Group size can be changed for pairs, groups of 3, groups of 4, or any custom size.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 min-w-[280px]">
+            <div class="bg-slate-100 rounded-2xl p-4">
+              <div class="text-xs uppercase tracking-wider text-slate-500">Saved Entries</div>
+              <div id="entryCount" class="text-3xl font-bold mt-1">0</div>
+            </div>
+            <div class="bg-slate-100 rounded-2xl p-4">
+              <div class="text-xs uppercase tracking-wider text-slate-500">Groups</div>
+              <div id="groupCount" class="text-3xl font-bold mt-1">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <section class="xl:col-span-1 space-y-6">
+        <div class="bg-white rounded-3xl p-6 card border border-slate-200">
+          <h2 class="text-xl font-semibold mb-4">Add a Student Idea</h2>
+          <form id="ideaForm" class="space-y-4">
+            <div>
+              <label for="studentName" class="block text-sm font-medium text-slate-700 mb-1">Student name</label>
+              <input id="studentName" type="text" placeholder="Jordan Lee" class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-slate-400" required />
+            </div>
+            <div>
+              <label for="projectTitle" class="block text-sm font-medium text-slate-700 mb-1">Project title</label>
+              <input id="projectTitle" type="text" placeholder="Flood-resilient bus stop design" class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+            </div>
+            <div>
+              <label for="projectIdea" class="block text-sm font-medium text-slate-700 mb-1">Project idea</label>
+              <textarea id="projectIdea" rows="6" placeholder="Describe the project idea in a few sentences..." class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-slate-400" required></textarea>
+            </div>
+            <button type="submit" class="w-full rounded-2xl bg-slate-900 text-white font-semibold py-3 hover:bg-slate-800 transition">Save idea</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 card border border-slate-200">
+          <h2 class="text-xl font-semibold mb-4">Grouping Settings</h2>
+          <div class="space-y-4">
+            <div>
+              <label for="groupSize" class="block text-sm font-medium text-slate-700 mb-1">Preferred group size</label>
+              <input id="groupSize" type="number" min="2" max="10" value="2" class="w-full rounded-2xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+              <p class="text-sm text-slate-500 mt-2">Set to 2 for pairs, 3 for groups of three, and so on.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="groupBtn" class="rounded-2xl bg-emerald-600 text-white font-semibold py-3 hover:bg-emerald-500 transition">Create groups</button>
+              <button id="clearGroupsBtn" class="rounded-2xl bg-slate-200 text-slate-800 font-semibold py-3 hover:bg-slate-300 transition">Clear groups</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="exportBtn" class="rounded-2xl bg-blue-600 text-white font-semibold py-3 hover:bg-blue-500 transition">Export JSON</button>
+              <label class="rounded-2xl bg-slate-200 text-slate-800 font-semibold py-3 px-4 hover:bg-slate-300 transition text-center cursor-pointer">
+                Import JSON
+                <input id="importInput" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+            <button id="resetBtn" class="w-full rounded-2xl border border-red-300 text-red-700 font-semibold py-3 hover:bg-red-50 transition">Delete all saved ideas</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="xl:col-span-2 grid grid-cols-1 gap-6">
+        <div class="bg-white rounded-3xl p-6 card border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-semibold">Saved Student Ideas</h2>
+              <p class="text-slate-500 text-sm">These entries are stored in the browser so they remain after refresh on the same device.</p>
+            </div>
+          </div>
+          <div id="emptyIdeas" class="text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6">
+            No ideas added yet.
+          </div>
+          <div id="ideasList" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 card border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-semibold">Suggested Groups</h2>
+              <p class="text-slate-500 text-sm">Groups are based on project idea similarity using shared keywords and phrasing.</p>
+            </div>
+          </div>
+          <div id="emptyGroups" class="text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6">
+            No groups generated yet.
+          </div>
+          <div id="groupsList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'student-idea-matcher-data-v1';
+
+    const stopwords = new Set([
+      'the','a','an','and','or','but','if','then','than','for','to','of','in','on','at','by','with','from','into','about','over','under','between','through','during','after','before','is','are','was','were','be','been','being','this','that','these','those','it','its','their','there','here','as','we','our','ours','you','your','yours','they','them','he','she','his','her','hers','i','me','my','mine','can','could','should','would','will','may','might','do','does','did','doing','have','has','had','having','not','no','yes','than','also','very','more','most','less','many','much','some','any','each','every','all','such','using','use','used','project','idea','design','student'
+    ]);
+
+    let state = loadState();
+
+    const ideaForm = document.getElementById('ideaForm');
+    const studentNameInput = document.getElementById('studentName');
+    const projectTitleInput = document.getElementById('projectTitle');
+    const projectIdeaInput = document.getElementById('projectIdea');
+    const groupSizeInput = document.getElementById('groupSize');
+    const ideasList = document.getElementById('ideasList');
+    const groupsList = document.getElementById('groupsList');
+    const emptyIdeas = document.getElementById('emptyIdeas');
+    const emptyGroups = document.getElementById('emptyGroups');
+    const entryCount = document.getElementById('entryCount');
+    const groupCount = document.getElementById('groupCount');
+    const groupBtn = document.getElementById('groupBtn');
+    const clearGroupsBtn = document.getElementById('clearGroupsBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importInput = document.getElementById('importInput');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { entries: [], groups: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+          groups: Array.isArray(parsed.groups) ? parsed.groups : []
+        };
+      } catch {
+        return { entries: [], groups: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function normalizeWord(word) {
+      let w = word.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!w || stopwords.has(w)) return '';
+      if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
+      else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
+      else if (w.length > 4 && w.endsWith('es')) w = w.slice(0, -2);
+      else if (w.length > 3 && w.endsWith('s')) w = w.slice(0, -1);
+      return stopwords.has(w) ? '' : w;
+    }
+
+    function tokenize(text) {
+      return text
+        .split(/\s+/)
+        .map(normalizeWord)
+        .filter(Boolean);
+    }
+
+    function buildVector(entry) {
+      const text = `${entry.projectTitle || ''} ${entry.projectIdea || ''}`;
+      const tokens = tokenize(text);
+      const freq = {};
+      for (const token of tokens) freq[token] = (freq[token] || 0) + 1;
+      return freq;
+    }
+
+    function cosineSimilarity(a, b) {
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+      let dot = 0;
+      let magA = 0;
+      let magB = 0;
+      for (const key of keys) {
+        const av = a[key] || 0;
+        const bv = b[key] || 0;
+        dot += av * bv;
+      }
+      for (const value of Object.values(a)) magA += value * value;
+      for (const value of Object.values(b)) magB += value * value;
+      if (!magA || !magB) return 0;
+      return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+    }
+
+    function groupEntries(entries, preferredSize) {
+      if (!entries.length) return [];
+      const size = Math.max(2, Math.min(10, Number(preferredSize) || 2));
+      const items = entries.map(entry => ({ ...entry, vector: buildVector(entry) }));
+      const unused = new Set(items.map(item => item.id));
+      const groups = [];
+
+      const byId = new Map(items.map(item => [item.id, item]));
+
+      while (unused.size > 0) {
+        let seed = null;
+        let bestAverage = Infinity;
+
+        for (const id of unused) {
+          const current = byId.get(id);
+          const similarities = [];
+          for (const otherId of unused) {
+            if (otherId === id) continue;
+            const other = byId.get(otherId);
+            similarities.push(cosineSimilarity(current.vector, other.vector));
+          }
+          const avg = similarities.length
+            ? similarities.reduce((sum, value) => sum + value, 0) / similarities.length
+            : 0;
+          if (avg < bestAverage) {
+            bestAverage = avg;
+            seed = current;
+          }
+        }
+
+        const group = [seed];
+        unused.delete(seed.id);
+
+        while (group.length < size && unused.size > 0) {
+          let bestCandidate = null;
+          let bestScore = -1;
+
+          for (const candidateId of unused) {
+            const candidate = byId.get(candidateId);
+            const score = group.reduce((sum, member) => sum + cosineSimilarity(candidate.vector, member.vector), 0) / group.length;
+            if (score > bestScore) {
+              bestScore = score;
+              bestCandidate = candidate;
+            }
+          }
+
+          group.push(bestCandidate);
+          unused.delete(bestCandidate.id);
+        }
+
+        groups.push(group);
+      }
+
+      if (groups.length > 1) {
+        const lastGroup = groups[groups.length - 1];
+        if (lastGroup.length === 1) {
+          let bestTargetIndex = 0;
+          let bestTargetScore = -1;
+          for (let i = 0; i < groups.length - 1; i++) {
+            const targetGroup = groups[i];
+            const score = targetGroup.reduce((sum, member) => sum + cosineSimilarity(lastGroup[0].vector, member.vector), 0) / targetGroup.length;
+            if (score > bestTargetScore) {
+              bestTargetScore = score;
+              bestTargetIndex = i;
+            }
+          }
+          groups[bestTargetIndex].push(lastGroup[0]);
+          groups.pop();
+        }
+      }
+
+      return groups.map((group, index) => {
+        const plainGroup = group.map(({ vector, ...rest }) => rest);
+        return {
+          id: crypto.randomUUID(),
+          label: `Group ${index + 1}`,
+          members: plainGroup,
+          summary: summarizeGroup(plainGroup)
+        };
+      });
+    }
+
+    function summarizeGroup(group) {
+      const combined = {};
+      for (const entry of group) {
+        const vector = buildVector(entry);
+        for (const [key, value] of Object.entries(vector)) {
+          combined[key] = (combined[key] || 0) + value;
+        }
+      }
+      const top = Object.entries(combined)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([word]) => word);
+      return top.length ? top.join(', ') : 'No clear shared keywords';
+    }
+
+    function render() {
+      entryCount.textContent = state.entries.length;
+      groupCount.textContent = state.groups.length;
+
+      ideasList.innerHTML = '';
+      groupsList.innerHTML = '';
+
+      emptyIdeas.style.display = state.entries.length ? 'none' : 'block';
+      emptyGroups.style.display = state.groups.length ? 'none' : 'block';
+
+      state.entries.forEach((entry, index) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-200 p-5 bg-slate-50';
+        div.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+            <div>
+              <div class="text-sm uppercase tracking-wider text-slate-500 mb-1">Student ${index + 1}</div>
+              <h3 class="text-lg font-semibold">${escapeHtml(entry.studentName)}</h3>
+              <p class="text-sm text-slate-600 mt-1">${escapeHtml(entry.projectTitle || 'No project title provided')}</p>
+            </div>
+            <button data-delete-id="${entry.id}" class="self-start rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-white transition">Delete</button>
+          </div>
+          <p class="mt-4 text-slate-700 leading-relaxed">${escapeHtml(entry.projectIdea)}</p>
+        `;
+        ideasList.appendChild(div);
+      });
+
+      state.groups.forEach(group => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-5';
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-lg font-semibold text-emerald-900">${escapeHtml(group.label)}</h3>
+              <p class="text-sm text-emerald-800">Shared themes: ${escapeHtml(group.summary)}</p>
+            </div>
+            <div class="text-sm font-semibold bg-white rounded-xl px-3 py-2 border border-emerald-200">
+              ${group.members.length} student${group.members.length === 1 ? '' : 's'}
+            </div>
+          </div>
+          <div class="space-y-3">
+            ${group.members.map(member => `
+              <div class="bg-white rounded-2xl p-4 border border-emerald-100">
+                <div class="font-semibold">${escapeHtml(member.studentName)}</div>
+                <div class="text-sm text-slate-600 mb-2">${escapeHtml(member.projectTitle || 'No project title provided')}</div>
+                <div class="text-sm text-slate-700 leading-relaxed">${escapeHtml(member.projectIdea)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        groupsList.appendChild(div);
+      });
+
+      document.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', event => {
+          const id = event.currentTarget.getAttribute('data-delete-id');
+          state.entries = state.entries.filter(entry => entry.id !== id);
+          state.groups = [];
+          saveState();
+          render();
+        });
+      });
+    }
+
+    ideaForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const studentName = studentNameInput.value.trim();
+      const projectTitle = projectTitleInput.value.trim();
+      const projectIdea = projectIdeaInput.value.trim();
+      if (!studentName || !projectIdea) return;
+
+      state.entries.push({
+        id: crypto.randomUUID(),
+        studentName,
+        projectTitle,
+        projectIdea,
+        createdAt: new Date().toISOString()
+      });
+      state.groups = [];
+      saveState();
+      render();
+      ideaForm.reset();
+      studentNameInput.focus();
+    });
+
+    groupBtn.addEventListener('click', () => {
+      if (state.entries.length < 2) {
+        alert('Add at least two student ideas before creating groups.');
+        return;
+      }
+      state.groups = groupEntries(state.entries, groupSizeInput.value);
+      saveState();
+      render();
+    });
+
+    clearGroupsBtn.addEventListener('click', () => {
+      state.groups = [];
+      saveState();
+      render();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'student-idea-matcher-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importInput.addEventListener('change', async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        state = {
+          entries: Array.isArray(imported.entries) ? imported.entries : [],
+          groups: Array.isArray(imported.groups) ? imported.groups : []
+        };
+        saveState();
+        render();
+      } catch {
+        alert('That file could not be imported. Please use a JSON file exported from this site.');
+      }
+      importInput.value = '';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      const confirmed = confirm('Delete all saved student ideas and groups?');
+      if (!confirmed) return;
+      state = { entries: [], groups: [] };
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
